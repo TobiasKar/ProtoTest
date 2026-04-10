@@ -38,7 +38,7 @@ on the Sim Racing Steering Wheel Hub. The concept targets two main areas:
 * **`clamp()` typography** – Font sizes scale smoothly between breakpoints
   without abrupt jumps.
 * **Touch-friendly tap targets** – Buttons and interactive elements are at
-  least 44 × 44 px (Apple HIG / WCAG recommendation).
+  least 48 × 48 px, exceeding the WCAG 2.1 AAA minimum of 44 × 44 px.
 * **Sticky header row** – On desktop the steering-wheel names stay visible
   while scrolling the spec rows.
 
