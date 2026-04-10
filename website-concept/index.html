@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Direct Compare – Sim Racing Steering Wheel Hub</title>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+      color: #1a1a2e;
+      background: #f5f5fa;
+    }
+
+    /* ===== HEADER ===== */
+    .site-header {
+      background: #16213e;
+      color: #fff;
+      padding: 1rem 1.25rem;
+      text-align: center;
+    }
+
+    .site-header h1 {
+      font-size: clamp(1.15rem, 2.5vw, 1.75rem);
+      font-weight: 700;
+    }
+
+    .site-header p {
+      font-size: clamp(0.8rem, 1.8vw, 1rem);
+      opacity: 0.8;
+      margin-top: 0.25rem;
+    }
+
+    /* ===== MAIN CONTAINER ===== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* ===== COMPARISON GRID ===== */
+    .compare-grid {
+      display: grid;
+      gap: 1rem;
+      /* Mobile: single column; desktop: side-by-side */
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 700px) {
+      .compare-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+    }
+
+    /* ===== WHEEL CARD ===== */
+    .wheel-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wheel-card__image-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #e8e8f0;
+    }
+
+    .wheel-card__image-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Placeholder when no image is available */
+    .wheel-card__image-wrapper .placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: 3rem;
+      color: #aaa;
+    }
+
+    .wheel-card__body {
+      padding: 1rem 1.25rem 1.25rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wheel-card__title {
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ===== SPEC TABLE ===== */
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.8rem, 1.6vw, 0.95rem);
+    }
+
+    .spec-table th,
+    .spec-table td {
+      text-align: left;
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid #eee;
+    }
+
+    .spec-table th {
+      color: #555;
+      font-weight: 600;
+      width: 45%;
+    }
+
+    .spec-table td {
+      color: #1a1a2e;
+    }
+
+    .spec-table tr:last-child th,
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ===== AUDIO PLAYER ===== */
+    .audio-section {
+      margin-top: auto;
+      padding-top: 0.75rem;
+    }
+
+    .audio-section__label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 0.35rem;
+    }
+
+    .audio-player {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: #f0f0f8;
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      margin-bottom: 0.5rem;
+      /* ensure touch target ≥ 44px tall */
+      min-height: 48px;
+    }
+
+    .audio-player__btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border: none;
+      border-radius: 50%;
+      background: #16213e;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.15s;
+      /* Prevent tap-highlight on mobile */
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .audio-player__btn:hover,
+    .audio-player__btn:focus-visible {
+      background: #0f3460;
+      outline: 2px solid #53a8ff;
+      outline-offset: 2px;
+    }
+
+    .audio-player__btn[aria-pressed="true"] .icon-play {
+      display: none;
+    }
+
+    .audio-player__btn[aria-pressed="false"] .icon-pause {
+      display: none;
+    }
+
+    .audio-player__progress-wrap {
+      flex: 1;
+      height: 6px;
+      background: #d0d0de;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .audio-player__progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #16213e;
+      border-radius: 3px;
+      transition: width 0.1s linear;
+    }
+
+    .audio-player__time {
+      font-size: 0.75rem;
+      color: #666;
+      min-width: 3.2em;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* ===== SIDE-BY-SIDE SPEC TABLE (desktop only) ===== */
+    .compare-table-wrapper {
+      display: none;
+      overflow-x: auto;
+      margin-top: 2rem;
+    }
+
+    @media (min-width: 700px) {
+      .compare-table-wrapper {
+        display: block;
+      }
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    .compare-table thead {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #e0e0e8;
+      text-align: center;
+    }
+
+    .compare-table thead th {
+      background: #16213e;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .compare-table thead th:first-child {
+      text-align: left;
+    }
+
+    .compare-table tbody th {
+      text-align: left;
+      font-weight: 600;
+      color: #555;
+      background: #f9f9fc;
+    }
+
+    .compare-table tbody td {
+      background: #fff;
+    }
+
+    /* Highlight best value */
+    .compare-table td.best {
+      font-weight: 700;
+      color: #0f7b3f;
+    }
+
+    /* ===== SECTION HEADING ===== */
+    .section-heading {
+      font-size: clamp(1.05rem, 2.2vw, 1.4rem);
+      font-weight: 700;
+      margin: 1.5rem 0 0.75rem;
+    }
+
+    /* ===== MOBILE-ONLY TOGGLE (show/hide detailed table) ===== */
+    .mobile-toggle {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;
+      background: #16213e;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 1.25rem;
+      text-align: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-toggle:hover,
+    .mobile-toggle:focus-visible {
+      background: #0f3460;
+      outline: 2px solid #53a8ff;
+      outline-offset: 2px;
+    }
+
+    @media (min-width: 700px) {
+      .mobile-toggle {
+        display: none;
+      }
+    }
+
+    .mobile-detail-table {
+      display: none;
+      margin-top: 0.75rem;
+    }
+
+    .mobile-detail-table.open {
+      display: block;
+    }
+
+    /* ===== FOOTER ===== */
+    .site-footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      font-size: 0.85rem;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <h1>🏎️ Sim Racing Steering Wheel Hub</h1>
+    <p>Direct Compare – Side by Side</p>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== CARD GRID (responsive: stacked on mobile, side-by-side on desktop) ===== -->
+    <h2 class="section-heading">Compare Steering Wheels</h2>
+
+    <div class="compare-grid">
+
+      <!-- ===== WHEEL 1 ===== -->
+      <article class="wheel-card">
+        <div class="wheel-card__image-wrapper">
+          <div class="placeholder">🎮</div>
+        </div>
+        <div class="wheel-card__body">
+          <h3 class="wheel-card__title">Fanatec ClubSport V2.5X</h3>
+
+          <table class="spec-table">
+            <tr><th>Type</th><td>Direct Drive</td></tr>
+            <tr><th>Peak Torque</th><td>8 Nm</td></tr>
+            <tr><th>Rotation</th><td>1080°</td></tr>
+            <tr><th>Connectivity</th><td>USB / Proprietary</td></tr>
+            <tr><th>Platform</th><td>PC, Xbox, PlayStation</td></tr>
+            <tr><th>Weight</th><td>3.7 kg</td></tr>
+            <tr><th>Price</th><td>$699</td></tr>
+          </table>
+
+          <!-- Audio section -->
+          <div class="audio-section">
+            <p class="audio-section__label">🔊 Sound Sample</p>
+            <div class="audio-player" data-src="https://www.soundjay.com/mechanical/sounds/gear-1.mp3">
+              <button
+                class="audio-player__btn"
+                aria-label="Play or pause sound sample"
+                aria-pressed="false"
+                type="button"
+              >
+                <span class="icon-play">&#9654;</span>
+                <span class="icon-pause">&#10074;&#10074;</span>
+              </button>
+              <div class="audio-player__progress-wrap">
+                <div class="audio-player__progress-bar"></div>
+              </div>
+              <span class="audio-player__time">0:00</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== WHEEL 2 ===== -->
+      <article class="wheel-card">
+        <div class="wheel-card__image-wrapper">
+          <div class="placeholder">🎮</div>
+        </div>
+        <div class="wheel-card__body">
+          <h3 class="wheel-card__title">Thrustmaster T300 RS GT</h3>
+
+          <table class="spec-table">
+            <tr><th>Type</th><td>Belt Drive</td></tr>
+            <tr><th>Peak Torque</th><td>4.5 Nm</td></tr>
+            <tr><th>Rotation</th><td>1080°</td></tr>
+            <tr><th>Connectivity</th><td>USB</td></tr>
+            <tr><th>Platform</th><td>PC, PlayStation</td></tr>
+            <tr><th>Weight</th><td>4.2 kg</td></tr>
+            <tr><th>Price</th><td>$399</td></tr>
+          </table>
+
+          <div class="audio-section">
+            <p class="audio-section__label">🔊 Sound Sample</p>
+            <div class="audio-player" data-src="https://www.soundjay.com/mechanical/sounds/gear-2.mp3">
+              <button
+                class="audio-player__btn"
+                aria-label="Play or pause sound sample"
+                aria-pressed="false"
+                type="button"
+              >
+                <span class="icon-play">&#9654;</span>
+                <span class="icon-pause">&#10074;&#10074;</span>
+              </button>
+              <div class="audio-player__progress-wrap">
+                <div class="audio-player__progress-bar"></div>
+              </div>
+              <span class="audio-player__time">0:00</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ===== WHEEL 3 ===== -->
+      <article class="wheel-card">
+        <div class="wheel-card__image-wrapper">
+          <div class="placeholder">🎮</div>
+        </div>
+        <div class="wheel-card__body">
+          <h3 class="wheel-card__title">Logitech G923 TrueForce</h3>
+
+          <table class="spec-table">
+            <tr><th>Type</th><td>Gear Drive</td></tr>
+            <tr><th>Peak Torque</th><td>2.3 Nm</td></tr>
+            <tr><th>Rotation</th><td>900°</td></tr>
+            <tr><th>Connectivity</th><td>USB</td></tr>
+            <tr><th>Platform</th><td>PC, Xbox, PlayStation</td></tr>
+            <tr><th>Weight</th><td>2.2 kg</td></tr>
+            <tr><th>Price</th><td>$249</td></tr>
+          </table>
+
+          <div class="audio-section">
+            <p class="audio-section__label">🔊 Sound Sample</p>
+            <div class="audio-player" data-src="https://www.soundjay.com/mechanical/sounds/gear-3.mp3">
+              <button
+                class="audio-player__btn"
+                aria-label="Play or pause sound sample"
+                aria-pressed="false"
+                type="button"
+              >
+                <span class="icon-play">&#9654;</span>
+                <span class="icon-pause">&#10074;&#10074;</span>
+              </button>
+              <div class="audio-player__progress-wrap">
+                <div class="audio-player__progress-bar"></div>
+              </div>
+              <span class="audio-player__time">0:00</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div><!-- .compare-grid -->
+
+    <!-- ===== MOBILE: expandable full comparison ===== -->
+    <button class="mobile-toggle" id="mobileToggle" type="button">
+      Show Full Comparison Table ▾
+    </button>
+
+    <div class="mobile-detail-table" id="mobileDetailTable">
+      <!-- same table as below, visible only when toggled on mobile -->
+      <table class="compare-table" style="display:table;">
+        <thead>
+          <tr>
+            <th>Spec</th>
+            <th>ClubSport V2.5X</th>
+            <th>T300 RS GT</th>
+            <th>G923 TrueForce</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Type</th><td>Direct Drive</td><td>Belt Drive</td><td>Gear Drive</td></tr>
+          <tr><th>Peak Torque</th><td class="best">8 Nm</td><td>4.5 Nm</td><td>2.3 Nm</td></tr>
+          <tr><th>Rotation</th><td class="best">1080°</td><td class="best">1080°</td><td>900°</td></tr>
+          <tr><th>Connectivity</th><td>USB / Proprietary</td><td>USB</td><td>USB</td></tr>
+          <tr><th>Platform</th><td class="best">PC, Xbox, PS</td><td>PC, PS</td><td class="best">PC, Xbox, PS</td></tr>
+          <tr><th>Weight</th><td>3.7 kg</td><td>4.2 kg</td><td class="best">2.2 kg</td></tr>
+          <tr><th>Price</th><td>$699</td><td>$399</td><td class="best">$249</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== DESKTOP: always-visible full comparison table ===== -->
+    <div class="compare-table-wrapper">
+      <h2 class="section-heading">Full Comparison</h2>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Spec</th>
+            <th>Fanatec ClubSport V2.5X</th>
+            <th>Thrustmaster T300 RS GT</th>
+            <th>Logitech G923 TrueForce</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th>Type</th><td>Direct Drive</td><td>Belt Drive</td><td>Gear Drive</td></tr>
+          <tr><th>Peak Torque</th><td class="best">8 Nm</td><td>4.5 Nm</td><td>2.3 Nm</td></tr>
+          <tr><th>Rotation</th><td class="best">1080°</td><td class="best">1080°</td><td>900°</td></tr>
+          <tr><th>Connectivity</th><td>USB / Proprietary</td><td>USB</td><td>USB</td></tr>
+          <tr><th>Platform</th><td class="best">PC, Xbox, PS</td><td>PC, PS</td><td class="best">PC, Xbox, PS</td></tr>
+          <tr><th>Weight</th><td>3.7 kg</td><td>4.2 kg</td><td class="best">2.2 kg</td></tr>
+          <tr><th>Price</th><td>$699</td><td>$399</td><td class="best">$249</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Concept layout — Sim Racing Steering Wheel Hub &copy; 2026</p>
+  </footer>
+
+  <!-- ===== JAVASCRIPT: Audio Player & Mobile Toggle ===== -->
+  <script>
+    (function () {
+      "use strict";
+
+      // ---- Mobile detail-table toggle ----
+      const mobileToggle = document.getElementById("mobileToggle");
+      const mobileDetailTable = document.getElementById("mobileDetailTable");
+
+      if (mobileToggle && mobileDetailTable) {
+        mobileToggle.addEventListener("click", function () {
+          const isOpen = mobileDetailTable.classList.toggle("open");
+          mobileToggle.textContent = isOpen
+            ? "Hide Full Comparison Table ▴"
+            : "Show Full Comparison Table ▾";
+        });
+      }
+
+      // ---- Audio Player ----
+
+      /** Currently playing Audio instance (to enforce single-active-clip). */
+      let activeAudio = null;
+      /** The player wrapper element associated with the active audio. */
+      let activePlayer = null;
+      /** requestAnimationFrame ID for the progress updater. */
+      let rafId = null;
+
+      /**
+       * Format seconds → "m:ss".
+       * @param {number} seconds
+       * @returns {string}
+       */
+      function formatTime(seconds) {
+        if (!isFinite(seconds) || seconds < 0) return "0:00";
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+
+      /**
+       * Update the progress bar and time display for the currently active
+       * player using requestAnimationFrame for smooth updates.
+       */
+      function updateProgress() {
+        if (activeAudio && activePlayer) {
+          const bar = activePlayer.querySelector(".audio-player__progress-bar");
+          const timeEl = activePlayer.querySelector(".audio-player__time");
+          if (activeAudio.duration) {
+            const pct = (activeAudio.currentTime / activeAudio.duration) * 100;
+            bar.style.width = pct + "%";
+            timeEl.textContent = formatTime(activeAudio.currentTime);
+          }
+        }
+        rafId = requestAnimationFrame(updateProgress);
+      }
+
+      /**
+       * Stop the currently active audio (if any) and reset its UI.
+       */
+      function stopActive() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        }
+        if (activePlayer) {
+          const btn = activePlayer.querySelector(".audio-player__btn");
+          const bar = activePlayer.querySelector(".audio-player__progress-bar");
+          const timeEl = activePlayer.querySelector(".audio-player__time");
+          btn.setAttribute("aria-pressed", "false");
+          bar.style.width = "0%";
+          timeEl.textContent = "0:00";
+        }
+        activeAudio = null;
+        activePlayer = null;
+      }
+
+      /**
+       * Handle click on any audio-player play/pause button.
+       * This is triggered by a real user gesture so mobile browsers will allow
+       * the Audio.play() call.
+       */
+      function handlePlayPause(playerEl) {
+        const src = playerEl.dataset.src;
+        if (!src) return;
+
+        const btn = playerEl.querySelector(".audio-player__btn");
+
+        // If the user clicked the *same* player that is already active → toggle
+        if (activePlayer === playerEl && activeAudio) {
+          if (activeAudio.paused) {
+            activeAudio.play();
+            btn.setAttribute("aria-pressed", "true");
+            rafId = requestAnimationFrame(updateProgress);
+          } else {
+            activeAudio.pause();
+            btn.setAttribute("aria-pressed", "false");
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          }
+          return;
+        }
+
+        // Different player → stop whatever is currently playing first
+        stopActive();
+
+        // Create a new Audio element (loaded on demand, no autoplay)
+        const audio = new Audio(src);
+        audio.preload = "metadata";
+
+        audio.addEventListener("ended", function () {
+          stopActive();
+        });
+
+        // Play (returns a Promise in modern browsers; catch to avoid
+        // console errors if the browser still blocks it).
+        audio.play().catch(function () {
+          // If play was blocked, reset UI
+          btn.setAttribute("aria-pressed", "false");
+        });
+
+        activeAudio = audio;
+        activePlayer = playerEl;
+        btn.setAttribute("aria-pressed", "true");
+        rafId = requestAnimationFrame(updateProgress);
+      }
+
+      // ---- Seek on progress bar click/tap ----
+      function handleSeek(progressWrap, event) {
+        if (!activeAudio || !activeAudio.duration) return;
+        const rect = progressWrap.getBoundingClientRect();
+        const x = (event.touches ? event.touches[0].clientX : event.clientX) - rect.left;
+        const pct = Math.max(0, Math.min(1, x / rect.width));
+        activeAudio.currentTime = pct * activeAudio.duration;
+      }
+
+      // ---- Attach event listeners ----
+      document.querySelectorAll(".audio-player").forEach(function (player) {
+        const btn = player.querySelector(".audio-player__btn");
+        const progressWrap = player.querySelector(".audio-player__progress-wrap");
+
+        btn.addEventListener("click", function () {
+          handlePlayPause(player);
+        });
+
+        // Allow seeking by clicking/tapping the progress bar
+        progressWrap.addEventListener("click", function (e) {
+          if (activePlayer === player) handleSeek(progressWrap, e);
+        });
+        progressWrap.addEventListener("touchend", function (e) {
+          if (activePlayer === player) handleSeek(progressWrap, e);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
